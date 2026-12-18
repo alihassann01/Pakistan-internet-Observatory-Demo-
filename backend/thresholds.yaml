@@ -1,0 +1,50 @@
+# PIO Status Engine Thresholds
+# All values are documented here. The status engine reads only from this file.
+# Change these without touching engine code.
+
+# Rolling window for aggregation (seconds)
+rolling_window_seconds: 300
+
+# Minimum samples required to compute a status (below this = insufficient_data)
+min_samples: 2
+
+# Data staleness: records older than this are ignored
+# Set large (86400 = 24h) so seed/demo data from packet_tracer is always visible.
+# Reduce to 600 when running live probes continuously.
+max_age_seconds: 86400
+
+# Confidence thresholds
+confidence:
+  high_min_probes: 3        # >= 3 independent probes => high confidence
+  medium_min_probes: 2      # >= 2 => medium
+  # below medium_min_probes => low
+
+# Ping / ICMP
+ping:
+  degraded_latency_ms: 150      # mean latency above this triggers degraded candidate
+  disrupted_loss_pct: 50.0      # packet loss >= this triggers disrupted candidate
+  degraded_loss_pct: 26.0       # packet loss >= this triggers degraded candidate
+                                # (25% = 1/4 packets lost to ARP warm-up in Packet Tracer is excluded)
+  baseline_multiplier: 2.0      # latency > baseline * multiplier => degraded candidate
+
+# DNS
+dns:
+  degraded_ms: 300              # DNS resolution time above this => degraded candidate
+  fail_rate_disrupted: 0.75     # >= 75% DNS failures => disrupted candidate
+  fail_rate_degraded: 0.40      # >= 40% DNS failures => degraded candidate
+
+# HTTP
+http:
+  fail_rate_disrupted: 0.75     # >= 75% HTTP failures => disrupted candidate
+  fail_rate_degraded: 0.40      # >= 40% HTTP failures => degraded candidate
+
+# Multi-signal rules (require corroboration from independent test types)
+multi_signal:
+  disrupted_required_signals: 2   # need >= 2 independent signals showing disruption
+  degraded_required_signals: 2    # need >= 2 independent signals showing degradation
+
+# Scope roll-up: overall status when domestic and foreign differ
+# domestic_ok + foreign_disrupted => degraded (not disrupted, since local still works)
+scope_rollup:
+  domestic_ok_foreign_disrupted: "degraded"
+  domestic_degraded_foreign_disrupted: "disrupted"

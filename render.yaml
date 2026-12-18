@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: pakistan-internet-observatory
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
